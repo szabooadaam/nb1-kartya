@@ -95,9 +95,12 @@
       <button type="button" role="radio" data-table="total" aria-checked="true">Összes</button>
       <button type="button" role="radio" data-table="home" aria-checked="false">Hazai</button>
       <button type="button" role="radio" data-table="away" aria-checked="false">Vendég</button>
+      <button type="button" role="radio" data-table="xg" aria-checked="false">xTabella</button>
     </div>
+    <div id="xTiles"></div>
     <div class="group standings" id="tableBox"></div>
-    <div class="tiebreak">
+    <p class="tiebreak xt-legend" id="xLegend" hidden><b>xG-kül.</b> = (lőtt xG − kapott xG) / meccs: ki uralja a meccseit · <b>xP/m</b> = várható pont meccsenként a helyzetek alapján · <b>Tab.</b> = valós helyezés, a nyíl a különbség (▲ több járna, ▼ túlteljesít)</p>
+    <div class="tiebreak" id="tieBreak">
       <p>Azonos pontszám esetén a sorrend:</p>
       <ol>
         <li>több győzelem</li>

@@ -138,18 +138,21 @@ svg { display: block; }
 .round-btn { position: relative; width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; }
 .round-btn svg { width: 20px; height: 20px; fill: none; stroke: var(--fg); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
+/* fordulóváltó: ugyanaz a szürke sín és fehér „gomb”, mint a többi fül szegmensvezérlőjén (.seg3, .seg4) */
 .round-pill {
-  height: 52px; display: grid; grid-template-columns: 52px minmax(0, 1fr) 52px; align-items: center;
-  border-radius: 26px; background: var(--surface); box-shadow: inset 0 0 0 0.5px var(--line);
+  height: 38px; padding: 3px; display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: stretch;
+  border-radius: 12px; background: var(--surface2);
 }
-.round-pill > button:not(.round-label) { height: 52px; display: grid; place-items: center; }
+.round-pill > button:not(.round-label) { display: grid; place-items: center; border-radius: 9px; }
+.round-pill > button:not(.round-label):active { background: var(--press); }
 .round-pill > button:disabled { opacity: 0.3; cursor: default; }
-.round-pill svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-.round-label { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
-.rl-main { font-size: 17px; font-weight: 650; }
-.rl-sub { font-size: 12px; color: var(--fg2); margin-top: 2px; }
+.round-pill svg { width: 18px; height: 18px; fill: none; stroke: var(--fg); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.round-label { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 0 8px; border-radius: 9px; background: var(--surface); box-shadow: var(--shadow-pop); line-height: 32px; white-space: nowrap; overflow: hidden; }
+.rl-main { font-size: 13.5px; font-weight: 650; }
+.rl-sub { font-size: 12.5px; color: var(--fg2); overflow: hidden; text-overflow: ellipsis; }
+.rl-sub:not(:empty)::before { content: '· '; }
 
-.list-scroll { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--top) + 124px); padding: 0 16px 130px; touch-action: pan-y; }
+.list-scroll { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--top) + 110px); padding: 0 20px 130px; touch-action: pan-y; }
 #listInner { will-change: transform; }
 .league-row { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 4px; }
 .league-logo { width: 24px; height: 24px; flex: none; display: block; }
@@ -331,10 +334,10 @@ svg { display: block; }
 
 /* ---------- forduló-választó ---------- */
 .scrim { position: absolute; inset: 0; z-index: 20; background: rgba(0, 0, 0, 0.3); }
-.popover { position: absolute; z-index: 21; left: 16px; right: 16px; top: calc(var(--top) + 130px); padding: 16px; border-radius: 26px; }
+.popover { position: absolute; z-index: 21; left: 16px; right: 16px; top: calc(var(--top) + 110px); padding: 16px; border-radius: 26px; }
 .popover h3 { position: relative; margin: 2px 4px 12px; font-size: 13px; font-weight: 650; color: var(--fg2); }
 /* tabella */
-.table-seg { margin-bottom: 14px; }
+.table-seg { margin-bottom: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .standings { padding: 4px 0; --st-fs: 13.5px; }   /* épp annyi, hogy a „Kispest Honvéd” címerrel kiférjen (14px-en 0 px tartalék maradt) */
 .st-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 20px 22px 18px 18px 40px 24px; align-items: center; column-gap: 4px; min-height: 44px; padding: 0 10px 0 8px; font-size: var(--st-fs); font-variant-numeric: tabular-nums; }
 .st-row + .st-row { border-top: 0.5px solid var(--line); }
@@ -355,6 +358,26 @@ svg { display: block; }
 .tiebreak p { margin: 0 0 2px; }
 .tiebreak ol { margin: 0; padding-left: 20px; }
 .tiebreak .legend { margin-top: 8px; }
+/* xTabella (Tabella › xTabella): rangsor xG-különbség szerint, a valós helyezéssel */
+.xt-tiles { margin: 0 0 8px; }
+.xt-tiles .tm-tile span { display: block; padding-right: 34px; }
+.xt-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 46px 34px 46px; align-items: center; column-gap: 6px; min-height: 48px; padding: 0 10px 0 8px; font-size: var(--st-fs); font-variant-numeric: tabular-nums; }
+.xt-row + .xt-row { border-top: 0.5px solid var(--line); }
+.xt-row > span { text-align: right; }
+.xt-row > .st-pos { text-align: center; }
+.xt-row.st-head { min-height: 32px; white-space: nowrap; }
+.xt-row.st-head > span:not(.st-team) { overflow: visible; }
+.xt-nm { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.xt-track { position: relative; display: block; height: 5px; }
+.xt-track::before { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; margin-left: -0.5px; background: var(--fg2); opacity: 0.35; }
+.xt-bar { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.xt-bar.g { background: var(--accent); } .xt-bar.r { background: var(--bad); }
+.xt-diff { font-weight: 750; }
+.xt-diff.g { color: var(--accent); } .xt-diff.r { color: var(--bad); }
+.xt-real { white-space: nowrap; }
+.xt-real i { display: inline-block; min-width: 20px; margin-left: 2px; font-style: normal; font-size: 10.5px; font-weight: 750; text-align: left; }
+.xt-up { color: var(--good); } .xt-dn { color: var(--bad); } .xt-eq { color: var(--fg2); }
+.xt-legend b { font-weight: 650; color: var(--fg); }
 
 .pgrid { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .pgrid button { height: 42px; border-radius: 14px; font-size: 15px; font-weight: 650; background: var(--lens); position: relative; }

@@ -226,11 +226,73 @@
     }
     return out;
   }
+  // ---------- xTabella: rangsor a helyzetek (xG) alapján, a valós helyezéssel összevetve ----------
+  // xG-kül. = (lőtt xG − kapott xG) / meccs. xP = várható pont: a két csapat góljait a meccs xG-jével mint
+  // várható értékkel független Poisson-eloszlásúnak véve a győzelem/döntetlen valószínűségéből (3·P(gy) + P(d)).
+  function poisson(l) { const p = []; let v = Math.exp(-l); for (let k = 0; k <= 10; k++) { p.push(v); v *= l / (k + 1); } return p; }
+  function xPoints(xf, xa) {
+    const a = poisson(xf); const b = poisson(xa);
+    let w = 0; let d = 0;
+    a.forEach((pa, i) => b.forEach((pb, j) => { if (i > j) w += pa * pb; else if (i === j) d += pa * pb; }));
+    return 3 * w + d;
+  }
+  function computeXTable() {
+    const rows = {};
+    Object.values(TEAMS).forEach((t) => { rows[t.id] = { team: t, n: 0, xf: 0, xa: 0, xp: 0 }; });
+    MATCHES.forEach((m) => {
+      const s = playedIn(m) && D.stats[m.id] && D.stats[m.id].expectedGoals;
+      if (!s) return;
+      const xh = Number(s[2]); const xa = Number(s[3]);
+      if (!isFinite(xh) || !isFinite(xa)) return;
+      [[m.h.id, xh, xa], [m.a.id, xa, xh]].forEach(([id, f, g]) => {
+        const r = rows[id];
+        if (!r) return;
+        r.n += 1; r.xf += f; r.xa += g; r.xp += xPoints(f, g);
+      });
+    });
+    const real = {};
+    computeTable('total').forEach((r, i) => { real[r.team.id] = i + 1; });
+    return Object.values(rows).filter((r) => r.n).map((r) => ({ ...r, diff: (r.xf - r.xa) / r.n, xpm: r.xp / r.n, real: real[r.team.id] }))
+      .sort((a, b) => (b.diff - a.diff) || (b.xpm - a.xpm) || a.team.name.localeCompare(b.team.name, 'hu'));
+  }
+  const fmtHu = (v, d) => v.toFixed(d).replace('.', ',');
+  const fmtSigned = (v) => (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + fmtHu(Math.abs(v), 2);
+  function renderXTable() {
+    const rows = computeXTable();
+    if (!rows.length) { $('#xTiles').innerHTML = ''; $('#tableBox').innerHTML = '<p class="empty-msg">Még nincs xG-adat.</p>'; return; }
+    const short = (t) => TABLE_NAMES[t.id] || t.name;
+    const tile = (r, i, txt) => '<div class="tm-tile"><em class="tm-rk' + (i === 0 ? ' g' : '') + '">' + (i + 1) + '.</em><b>' + fmtSigned(r.diff) + '</b><span>' + esc(txt) + '</span></div>';
+    $('#xTiles').innerHTML = '<div class="tm-tiles xt-tiles">' +
+      tile(rows[0], 0, short(rows[0].team) + ' xG-mérlege / meccs') +
+      tile(rows[1], 1, (rows[1].real === 1 || rows[1].real === 5 ? 'az ' : 'a ') + rows[1].real + '. helyezett ' + short(rows[1].team).replace(/a$/, 'á').replace(/e$/, 'é') + 'é') + '</div>';
+    const max = Math.max(...rows.map((r) => Math.abs(r.diff))) || 1;
+    const head = '<div class="xt-row st-head" aria-hidden="true"><span class="st-pos"></span><span class="st-team">Csapat</span>' +
+      '<span>xG-kül.</span><span>xP/m</span><span>Tab.</span></div>';
+    $('#tableBox').innerHTML = head + rows.map((r, i) => {
+      const pos = i + 1;
+      const delta = r.real - pos;   // > 0: a helyzetei alapján feljebb kellene állnia
+      const w = Math.max(Math.abs(r.diff) / max * 50, 1.5);
+      const bar = '<i class="xt-bar ' + (r.diff >= 0 ? 'g' : 'r') + '" style="' + (r.diff >= 0 ? 'left:50%' : 'right:50%') + ';width:' + w.toFixed(1) + '%"></i>';
+      const arrow = delta > 0 ? '<i class="xt-up">▲' + delta + '</i>' : delta < 0 ? '<i class="xt-dn">▼' + (-delta) + '</i>' : '<i class="xt-eq">=</i>';
+      const label = pos + '. ' + r.team.name + ': xG-különbség meccsenként ' + fmtSigned(r.diff) + ', várható pont meccsenként ' + fmtHu(r.xpm, 2) + ', valós helyezés ' + r.real + '.';
+      return '<div class="xt-row" role="row" aria-label="' + esc(label) + '">' +
+        '<span class="st-pos">' + pos + '</span>' +
+        '<span class="st-team">' + badge(r.team) + '<span class="xt-nm"><span class="st-name">' + esc(short(r.team)) + '</span><span class="xt-track">' + bar + '</span></span></span>' +
+        '<span class="xt-diff ' + (r.diff >= 0 ? 'g' : 'r') + '">' + fmtSigned(r.diff) + '</span>' +
+        '<span>' + fmtHu(r.xpm, 2) + '</span>' +
+        '<span class="xt-real">' + r.real + '.' + arrow + '</span></div>';
+    }).join('');
+  }
+
   function renderTable() {
     const done = MATCHES.filter((m) => playedIn(m));
     const lastRound = done.length ? Math.max(...done.map((m) => m.round)) : 0;
-    $('#tableSub').textContent = LEAGUE + ' · 20' + D.season + (lastRound ? ' · ' + lastRound + '. forduló' : '');
+    $('#tableSub').textContent = LEAGUE + ' · 20' + D.season + (lastRound ? ' · ' + lastRound + '. forduló' : '') + (tableKind === 'xg' ? ' · a helyzetek alapján' : '');
     document.querySelectorAll('#tableSeg button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.table === tableKind)));
+    const xg = tableKind === 'xg';
+    $('#xLegend').hidden = !xg; $('#tieBreak').hidden = xg;
+    if (xg) { renderXTable(); return; }
+    $('#xTiles').innerHTML = '';
     const dark = root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     const rows = computeTable(tableKind);
     const head = '<div class="st-row st-head" aria-hidden="true"><span class="st-pos"></span><span class="st-team">Csapat</span>' +
