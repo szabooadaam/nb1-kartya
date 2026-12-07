@@ -107,7 +107,9 @@
     if (!domCache.has(team.id)) domCache.set(team.id, COL.dominantFromImage(img));
     return domCache.get(team.id);
   }
-  const teamTone = (t) => COL.tone(dominant(t) || pickTeamColor(t) || '#4a5568') || '#4a5568';
+  // ahol a címerből kinyert domináns szín nem a jellegzetes szín (pl. az arany díszítés), ott a címer saját árnyalata
+  const CREST_TONE = { 1925: '#0b7340', 1923: '#016836' };   // Ferencváros és ETO Győr: a címerük zöldje
+  const teamTone = (t) => CREST_TONE[t.id] || COL.tone(dominant(t) || pickTeamColor(t) || '#4a5568') || '#4a5568';
   function colorsFor(m) {
     const fx = COL.fixPair(teamTone(m.h), teamTone(m.a), m.a.color2 || m.a.color);
     return { l: fx[0], r: fx[1] };
@@ -448,7 +450,7 @@
         return '<li><b>' + esc(flip(g[1])) + '</b>' + tag + ' ' + esc(g[2]) + '</li>';
       }).join('');
       sum = '<div class="scorers"><ul class="h">' + side('home') + '</ul>' +
-        '<svg class="ball" viewBox="0 0 24 24" aria-label="G&#243;lok"><defs><clipPath id="ballClip"><circle cx="12" cy="12" r="10"/></clipPath></defs><g clip-path="url(#ballClip)"><path class="bk" d="M3.44 7.83L7.37 6.08L10.25 9.28L8.10 13.00L3.89 12.11ZM21.36 7.83L20.91 12.11L16.70 13.00L14.55 9.28L17.43 6.08ZM12.40 23.34L8.92 20.81L10.25 16.72L14.55 16.72L15.88 20.81ZM12.40 1.24L8.75 -1.41L10.14 -5.71L14.66 -5.71L16.05 -1.41ZM22.58 18.88L26.71 17.04L29.73 20.40L27.47 24.31L23.06 23.37ZM2.22 18.88L1.74 23.37L-2.67 24.31L-4.93 20.40L-1.91 17.04Z"/><path class="ln" d="M16.70 13.00L14.55 16.72L10.25 16.72L8.10 13.00L10.25 9.28L14.55 9.28ZM3.44 7.83L0.50 6.13M7.37 6.08L8.08 2.75M3.89 12.11L1.37 14.38M21.36 7.83L24.30 6.13M20.91 12.11L23.43 14.38M17.43 6.08L16.72 2.75M12.40 23.34L12.40 26.74M8.92 20.81L5.69 21.86M15.88 20.81L19.11 21.86"/></g><circle class="rim" cx="12" cy="12" r="10.2"/></svg>' +
+        '<svg class="ball" viewBox="0 0 24 24" aria-label="G&#243;lok"><path class="bk" fill-rule="evenodd" d="M12 0A12 12 0 1 1 11.99 0ZM7.31 4.19L8.43 2.07L9.10 1.28L9.77 1.06L11.55 0.84L13.00 0.95L14.46 1.73L15.46 2.73L15.35 3.29L14.34 5.30L10.21 6.20L9.99 6.20L7.42 4.52ZM15.57 1.40L16.80 1.84L18.59 2.96L16.24 2.29ZM2.07 7.09L3.52 4.86L4.97 3.40L6.20 2.51L7.31 1.95L6.42 4.07L6.08 4.52L3.18 7.20ZM21.27 5.75L21.71 6.31L22.49 7.87L22.94 9.21L23.16 11.00L21.71 8.43ZM8.99 11.11L9.54 8.99L10.21 7.31L10.66 6.98L12.33 6.53L14.46 6.20L14.90 6.42L16.35 7.87L17.47 9.32L17.47 10.21L17.25 11.11L16.35 13.34L16.13 13.56L13.23 14.23L11.89 14.46L9.54 12.00ZM0.95 11.22L1.17 9.66L1.62 8.20L2.85 8.20L3.74 12.11L2.73 15.57L1.62 15.57L1.40 15.24L1.06 13.79ZM17.13 13.90L18.47 9.77L21.04 9.10L21.60 9.77L22.16 10.88L22.49 12.11L22.49 12.67L22.05 14.23L21.04 16.13L20.71 16.47L19.81 16.91L18.70 17.25ZM3.85 14.57L4.19 13.23L4.63 12.45L8.09 11.89L8.43 12.00L11.22 15.13L10.33 18.81L8.32 19.26L6.64 19.37L5.53 18.47L4.30 16.91L3.85 16.02ZM15.13 21.15L18.59 18.25L20.93 17.47L20.82 19.03L19.81 20.15L17.92 21.60L16.13 22.49L15.13 22.72ZM6.98 20.37L10.77 19.70L14.01 21.15L14.12 21.27L14.12 22.94L13.45 23.16L10.77 23.16L8.09 22.49L6.98 21.93Z"/></svg>' +
         '<ul>' + side('away') + '</ul></div>';
     } else sum = '<p class="scorers-none">' + (goals ? 'Gól nélküli döntetlen' : 'Gól-adat nincs a csomagban') + '</p>';
     $('#segSum').innerHTML = sum;

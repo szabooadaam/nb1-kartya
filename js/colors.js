@@ -83,7 +83,8 @@
     const a = hexToHsl(left); const b = hexToHsl(right);
     if (!a || !b) return [left, right];
     if (hueDist(a[0], b[0]) < 28 && Math.abs(a[2] - b[2]) < 0.14) {
-      const alt = rightAlt ? hexToHsl(tone(rightAlt)) : null;
+      const raw = rightAlt ? hexToHsl(rightAlt) : null;   // fehér/szürke másodszín nem jó váltószín (a tone() pirosat csinálna belőle)
+      const alt = raw && raw[1] >= 0.25 && raw[2] > 0.12 && raw[2] < 0.9 ? hexToHsl(tone(rightAlt)) : null;
       if (alt && hueDist(a[0], alt[0]) >= 28) return [left, hslToHex(alt[0], alt[1], alt[2])];
       return [hslToHex(a[0], a[1], Math.max(0.2, a[2] - 0.08)), hslToHex(b[0], Math.min(0.9, b[1] + 0.05), Math.min(0.55, b[2] + 0.14))];
     }

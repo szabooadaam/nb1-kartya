@@ -272,11 +272,14 @@
           '<span class="op"><b>' + esc(teamName(opp)) + '</b><small><i class="res ' + res + '">' + { W: 'GY', D: 'D', L: 'V' }[res] + '</i>' + gf + '–' + ga + ' · ' + g.min + ' perc</small></span>' +
           '<span class="ev">' + ev + '</span>' + rchip(g.rating) + '</button>';
       }).join('');
-      return '<div class="group pl-mini">' + avatar(r, 'sm') + '<div><h3>' + esc(r.name) + '</h3><p>' + esc(teamName(r.team)) + ' · ' + esc(r.pos || '–') + ' · ' + r.g + ' gól, ' + r.a + ' gólpassz</p></div></div>' +
+      // a fejléc maga a játékosválasztó: koppintásra a kereső nyílik, és a választott játékos meccsei jönnek ugyanitt
+      return '<button type="button" class="group pl-mini pl-mini-pick" data-search="meccsek" aria-label="Másik játékos választása">' + avatar(r, 'sm') +
+          '<div><h3>' + esc(r.name) + '</h3><p>' + esc(teamName(r.team)) + ' · ' + esc(r.pos || '–') + ' · ' + r.g + ' gól, ' + r.a + ' gólpassz</p></div>' +
+          '<span class="pl-swap">Csere<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4M16 15l-4 4-4-4"/></svg></span></button>' +
         '<div class="group pl-spark-box"><div class="pl-spark-head"><span>Értékelés meccsenként</span><span>átlag ' + fmt(r.rating, 2) + '</span></div>' + svg + '</div>' +
         '<div class="tm-ghead"><span>MECCSEK (' + games.length + ')</span><span>értékelés</span></div>' +
         '<div class="group">' + (rows || '<p class="hint" style="margin:12px 16px">Nincs meccs.</p>') + '</div>' +
-        '<p class="hint tm-note">Koppints egy meccsre az adatlapjához.</p>';
+        '<p class="hint tm-note">Fent a játékosra koppintva másik játékost választhatsz; egy meccsre koppintva megnyílik az adatlapja.</p>';
     }
 
     // ---------- játékosválasztó (kereső) ----------
