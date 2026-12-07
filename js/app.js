@@ -7,6 +7,24 @@
  */
 (function () {
   'use strict';
+
+  // ---------- nagyítás tiltása minden lapon ----------
+  // Az iOS Safari a viewport user-scalable=no beállítását figyelmen kívül hagyja, ezért a két ujjas csípést
+  // (gesture*, több érintéses touchmove), a dupla koppintásos nagyítást és asztalon a Ctrl+görgőt is elfogjuk.
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd < 320 && e.touches.length === 0 && !e.target.closest('input, select, textarea')) {
+      e.preventDefault();   // a második koppintás ne nagyítson – de gombon a kattintás így is menjen át (pl. gyors fordulóváltás)
+      const btn = e.target.closest('button, a, [role="button"]');
+      if (btn) btn.click();
+    }
+    lastTouchEnd = now;
+  }, { passive: false });
+  document.addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+  document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '0'].includes(e.key)) e.preventDefault(); });
   const F = window.NB1Format;
   const CAT = window.NB1Catalog;
   const COL = window.NB1Colors;
@@ -430,7 +448,7 @@
         return '<li><b>' + esc(flip(g[1])) + '</b>' + tag + ' ' + esc(g[2]) + '</li>';
       }).join('');
       sum = '<div class="scorers"><ul class="h">' + side('home') + '</ul>' +
-        '<svg class="ball" viewBox="0 0 24 24" aria-label="G&#243;lok"><defs><clipPath id="ballClip"><circle cx="12" cy="12" r="9.6"/></clipPath></defs><g clip-path="url(#ballClip)"><path class="bk" d="M12.00 8.50L15.33 10.92L14.06 14.83L9.94 14.83L8.67 10.92ZM12.00 4.30L8.86 2.02L10.06 -1.67L13.94 -1.67L15.14 2.02ZM19.32 9.62L20.52 5.93L24.40 5.93L25.60 9.62L22.46 11.90ZM16.53 18.23L20.41 18.23L21.60 21.92L18.47 24.20L15.33 21.92ZM7.47 18.23L8.67 21.92L5.53 24.20L2.40 21.92L3.59 18.23ZM4.68 9.62L1.54 11.90L-1.60 9.62L-0.40 5.93L3.48 5.93Z"/><path class="ln" d="M12.00 8.50L12.00 4.30M15.33 10.92L19.32 9.62M14.06 14.83L16.53 18.23M9.94 14.83L7.47 18.23M8.67 10.92L4.68 9.62M15.14 2.02L17.23 4.80L20.52 5.93M17.23 4.80L18.47 3.10M22.46 11.90L20.46 14.75L20.41 18.23M20.46 14.75L22.46 15.40M15.33 21.92L12.00 20.90L8.67 21.92M12.00 20.90L12.00 23.00M3.59 18.23L3.54 14.75L1.54 11.90M3.54 14.75L1.54 15.40M3.48 5.93L6.77 4.80L8.86 2.02M6.77 4.80L5.53 3.10"/></g><circle class="rim" cx="12" cy="12" r="9.9"/></svg>' +
+        '<svg class="ball" viewBox="0 0 24 24" aria-label="G&#243;lok"><defs><clipPath id="ballClip"><circle cx="12" cy="12" r="10"/></clipPath></defs><g clip-path="url(#ballClip)"><path class="bk" d="M3.44 7.83L7.37 6.08L10.25 9.28L8.10 13.00L3.89 12.11ZM21.36 7.83L20.91 12.11L16.70 13.00L14.55 9.28L17.43 6.08ZM12.40 23.34L8.92 20.81L10.25 16.72L14.55 16.72L15.88 20.81ZM12.40 1.24L8.75 -1.41L10.14 -5.71L14.66 -5.71L16.05 -1.41ZM22.58 18.88L26.71 17.04L29.73 20.40L27.47 24.31L23.06 23.37ZM2.22 18.88L1.74 23.37L-2.67 24.31L-4.93 20.40L-1.91 17.04Z"/><path class="ln" d="M16.70 13.00L14.55 16.72L10.25 16.72L8.10 13.00L10.25 9.28L14.55 9.28ZM3.44 7.83L0.50 6.13M7.37 6.08L8.08 2.75M3.89 12.11L1.37 14.38M21.36 7.83L24.30 6.13M20.91 12.11L23.43 14.38M17.43 6.08L16.72 2.75M12.40 23.34L12.40 26.74M8.92 20.81L5.69 21.86M15.88 20.81L19.11 21.86"/></g><circle class="rim" cx="12" cy="12" r="10.2"/></svg>' +
         '<ul>' + side('away') + '</ul></div>';
     } else sum = '<p class="scorers-none">' + (goals ? 'Gól nélküli döntetlen' : 'Gól-adat nincs a csomagban') + '</p>';
     $('#segSum').innerHTML = sum;

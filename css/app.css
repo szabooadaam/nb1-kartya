@@ -78,6 +78,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }   /* nincs csípéses és dupla koppintásos nagyítás */
 body {
   font-family: var(--font);
   background: var(--bg);
@@ -210,7 +211,7 @@ svg { display: block; }
 .scorers small { font-size: 11.5px; }
 .scorers .ball { color: var(--fg); justify-self: center; width: 18px; height: 18px; margin-top: 3px; }
 .scorers .ball .bk { fill: currentColor; }
-.scorers .ball .ln { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.scorers .ball .ln { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
 .scorers .ball .rim { fill: none; stroke: currentColor; stroke-width: 1.7; }
 .scorers-none { margin-top: 16px; text-align: center; font-size: 13px; color: var(--fg2); }
 .segmented { margin-top: 18px; height: 36px; border-radius: 18px; background: var(--surface2); display: grid; grid-template-columns: 1fr 1fr; position: relative; padding: 3px; }
