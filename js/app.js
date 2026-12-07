@@ -368,7 +368,7 @@
         return '<li><b>' + esc(flip(g[1])) + '</b>' + tag + ' ' + esc(g[2]) + '</li>';
       }).join('');
       sum = '<div class="scorers"><ul class="h">' + side('home') + '</ul>' +
-        '<svg class="ball" viewBox="0 0 24 24" aria-label="Gólok"><circle cx="12" cy="12" r="9"/><path d="M12 7l4.5 3.2-1.7 5.3H9.2L7.5 10.2z"/><path d="M12 7V3M16.5 10.2l3.9-1.4M14.8 15.5l2.4 3.4M9.2 15.5l-2.4 3.4M7.5 10.2L3.6 8.8"/></svg>' +
+        '<svg class="ball" viewBox="0 0 24 24" aria-label="G&#243;lok"><defs><clipPath id="ballClip"><circle cx="12" cy="12" r="10.8"/></clipPath></defs><circle class="bp" cx="12" cy="12" r="10.8"/><g clip-path="url(#ballClip)"><path class="bk" d="M12.00 8.30L15.52 10.86L14.17 14.99L9.83 14.99L8.48 10.86ZM12.00 5.00L14.18 3.27L15.51 0.52L8.49 0.52L9.82 3.27ZM18.66 9.84L20.98 11.37L24.00 11.79L21.83 5.12L19.63 7.23ZM16.11 17.66L15.37 20.34L15.91 23.35L21.58 19.22L18.89 17.79ZM7.89 17.66L5.11 17.79L2.42 19.22L8.09 23.35L8.63 20.34ZM5.34 9.84L4.37 7.23L2.17 5.12L0.00 11.79L3.02 11.37Z"/><path class="ln" d="M12.00 8.30L12.00 5.00M14.18 3.27L17.64 4.23L19.63 7.23M17.64 4.23L19.05 2.29M15.52 10.86L18.66 9.84M20.98 11.37L21.13 14.97L18.89 17.79M21.13 14.97L23.41 15.71M14.17 14.99L16.11 17.66M15.37 20.34L12.00 21.60L8.63 20.34M12.00 21.60L12.00 24.00M9.83 14.99L7.89 17.66M5.11 17.79L2.87 14.97L3.02 11.37M2.87 14.97L0.59 15.71M8.48 10.86L5.34 9.84M4.37 7.23L6.36 4.23L9.82 3.27M6.36 4.23L4.95 2.29"/></g><circle class="rim" cx="12" cy="12" r="10.8"/></svg>' +
         '<ul>' + side('away') + '</ul></div>';
     } else sum = '<p class="scorers-none">' + (goals ? 'Gól nélküli döntetlen' : 'Gól-adat nincs a csomagban') + '</p>';
     $('#segSum').innerHTML = sum;
