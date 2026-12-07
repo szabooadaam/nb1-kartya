@@ -208,17 +208,10 @@ svg { display: block; }
 .scorers ul.h { text-align: right; }
 .scorers b { font-weight: 600; color: var(--fg); }
 .scorers small { font-size: 11.5px; }
-.scorers .ball { --ball-ink: #000; --ball-paper: #fff; justify-self: center; width: 25px; height: 22px; margin-top: 1px; overflow: visible; }
-/* cipő a labda előtt: tömör tinta, papírszínű körvonallal elválasztva; csíkok és fűző papírszínű vonalak */
-.scorers .ball .bb { fill: var(--ball-ink); stroke: var(--ball-paper); stroke-width: 1.4; stroke-linejoin: round; paint-order: stroke; }
-.scorers .ball .bs { stroke: var(--ball-ink); stroke-width: 1.5; }
-.scorers .ball .bl { fill: none; stroke: var(--ball-paper); stroke-width: 0.85; stroke-linecap: round; }
-.scorers .ball .bp { fill: var(--ball-paper); }
-.scorers .ball .bk { fill: var(--ball-ink); }
-.scorers .ball .ln { fill: none; stroke: var(--ball-ink); stroke-width: 0.9; stroke-linecap: round; stroke-linejoin: round; }
-.scorers .ball .rim { fill: none; stroke: var(--ball-ink); stroke-width: 1.3; }
-:root[data-theme="dark"] .scorers .ball { --ball-ink: #fff; --ball-paper: #000; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .scorers .ball { --ball-ink: #fff; --ball-paper: #000; } }
+.scorers .ball { color: var(--fg); justify-self: center; width: 18px; height: 18px; margin-top: 3px; }
+.scorers .ball .bk { fill: currentColor; }
+.scorers .ball .ln { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.scorers .ball .rim { fill: none; stroke: currentColor; stroke-width: 1.7; }
 .scorers-none { margin-top: 16px; text-align: center; font-size: 13px; color: var(--fg2); }
 .segmented { margin-top: 18px; height: 36px; border-radius: 18px; background: var(--surface2); display: grid; grid-template-columns: 1fr 1fr; position: relative; padding: 3px; }
 .segmented button { position: relative; font-size: 13.5px; font-weight: 600; }
