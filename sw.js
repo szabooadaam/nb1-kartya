@@ -1,7 +1,7 @@
 /* Offline működés: az app fájljai a telefonon is tárolódnak.
  * Ha van net, mindig a friss fájlokat tölti le (így a kezdőképernyős app is frissül),
  * net nélkül a tárolt példányt mutatja. Új kiadásnál érdemes a VERSION-t is növelni. */
-const VERSION = 'nb1-kartya-0.9beta-21';
+const VERSION = 'nb1-kartya-0.9beta-22';
 const TIMEOUT = 4000; // ennyi ideig vár a hálózatra, utána a tárolt példányból tölt
 let slowUntil = 0;     // gyenge hálózat után 30 mp-ig rögtön a tárolt példányt adja
 const FILES = [

@@ -30,6 +30,8 @@
   const COL = window.NB1Colors;
   const D = window.NB1_DATA;   // a beépített meccsadatok (data.js)
   const $ = (s) => document.querySelector(s);
+  // szövegbeírás csak ha az elem megvan (az App Studióban a felületből kivett elemek ne döntsék be az appot)
+  const setText = (sel, t) => { const el = $(sel); if (el) el.textContent = t; };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // ---------- böngészőtár (ha nem elérhető, a program akkor is működik) ----------
@@ -374,7 +376,7 @@
     if (!ms.length) html = '<p class="empty-msg">Ehhez a fordulóhoz nincs meccs a menetrendben.</p>';
     $('#days').innerHTML = html;
     $('#roundNum').textContent = view + '.';
-    $('#rangeLine').textContent = ms.length ? (F.dayKey(ms[0].ts) === F.dayKey(ms[ms.length - 1].ts) ? F.dateShort(ms[0].ts) : F.dateShort(ms[0].ts) + ' – ' + F.dateShort(ms[ms.length - 1].ts)) : '';
+    setText('#rangeLine', ms.length ? (F.dayKey(ms[0].ts) === F.dayKey(ms[ms.length - 1].ts) ? F.dateShort(ms[0].ts) : F.dateShort(ms[0].ts) + ' – ' + F.dateShort(ms[ms.length - 1].ts)) : '');
     $('#prev').disabled = view <= ROUNDS[0];
     $('#next').disabled = view >= ROUNDS[ROUNDS.length - 1];
     $('#btnNow').hidden = view === currentRound();
@@ -627,7 +629,7 @@
   // ---------- indulás ----------
   $('#seasonLine').textContent = 'Magyarország · 20' + D.season;
   const played = Object.keys(D.stats).length;
-  $('#dataNote').textContent = 'Húzd oldalra a listát a fordulók közti lépéshez. Adatok (Opta): ' + MATCHES.length + ' meccs, ' + played + ' lejátszott meccs statisztikája.';
+  setText('#dataNote', 'Húzd oldalra a listát a fordulók közti lépéshez. Adatok (Opta): ' + MATCHES.length + ' meccs, ' + played + ' lejátszott meccs statisztikája.');
   // Csapat fül (team.js)
   TEAM = window.NB1Team && TDATA ? window.NB1Team.init({
     TEAMS, MATCHES, store, esc, badge, swallowClick, swallowed: () => Date.now() < swallowUntil,
