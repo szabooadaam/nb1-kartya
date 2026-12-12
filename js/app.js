@@ -664,7 +664,13 @@
     });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
       const check = () => { reg.update().catch(() => { /* nincs net */ }); };
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      // ha az app sokáig a háttérben volt (iOS), visszatéréskor újratölt, így a friss változat jön
+      let hiddenAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+        check();
+        if (hiddenAt && Date.now() - hiddenAt > 10 * 60 * 1000 && !reloaded) { reloaded = true; location.reload(); }
+      });
       window.addEventListener('pageshow', check);
     }).catch(() => { /* offline mód nélkül is működik */ });
   }

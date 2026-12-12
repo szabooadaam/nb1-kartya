@@ -1,7 +1,9 @@
 /* Offline működés: az app fájljai a telefonon is tárolódnak.
  * Ha van net, mindig a friss fájlokat tölti le (így a kezdőképernyős app is frissül),
  * net nélkül a tárolt példányt mutatja. Új kiadásnál érdemes a VERSION-t is növelni. */
-const VERSION = 'nb1-kartya-0.9beta-19';
+const VERSION = 'nb1-kartya-0.9beta-20';
+const TIMEOUT = 4000; // ennyi ideig vár a hálózatra, utána a tárolt példányból tölt
+let slowUntil = 0;     // gyenge hálózat után 30 mp-ig rögtön a tárolt példányt adja
 const FILES = [
   './',
   './index.html',
@@ -53,12 +55,23 @@ self.addEventListener('activate', (e) => {
 // előbb a hálózat (friss), ha nincs net, a tárolt példány
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  // gyenge térerőnél legfeljebb TIMEOUT ideig vár, utána a tárolt példányt adja
+  const net = fetch(e.request, { cache: 'no-store' })
+    .then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+      return res;
+    });
+  net.catch(() => {}); // a késői hálózati hibát elnyeljük
+  const cached = () => caches.open(VERSION).then((c) => c.match(e.request, { ignoreSearch: true }));
+  const offline = () => cached().then((hit) => hit || caches.match('./index.html'));
+  const quick = Date.now() < slowUntil ? cached() : Promise.resolve(null);
   e.respondWith(
-    fetch(e.request, { cache: 'no-store' })
+    quick.then((hit) => hit || Promise.race([net, new Promise((r) => setTimeout(r, TIMEOUT))])
       .then((res) => {
-        if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
-        return res;
-      })
-      .catch(() => caches.open(VERSION).then((c) => c.match(e.request, { ignoreSearch: true })).then((hit) => hit || caches.match('./index.html')))
+        if (res) return res;
+        slowUntil = Date.now() + 30000;
+        return cached().then((h) => h || net);
+      }))
+      .catch(offline)
   );
 });
